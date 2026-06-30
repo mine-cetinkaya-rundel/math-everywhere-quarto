@@ -1,0 +1,51 @@
+[
+  {
+    "objectID": "decryption-r.html",
+    "href": "decryption-r.html",
+    "title": "Decryption, with R",
+    "section": "",
+    "text": "Here we illustrate the encryption and decryption described on the previous page. Type a short message in the input field below. You will see the hash code — an integer representation of each character. We use a hash code with only the numbers \\[1\\] through \\[29\\]: letters (regardless of case) map to \\[1\\]–\\[26\\], a space maps to \\[27\\], a period to \\[28\\], and all other symbols to \\[29\\].\nClicking Encrypt computes \\[y = x^r \\pmod{n}\\] for each hash value, where \\[n = 1073\\] and \\[r = 25\\]. Clicking Decrypt then computes \\[y^s \\pmod{n} = y^{121} \\pmod{1073}\\] for each encrypted value — recovering the original hash codes.\nviewof message = Inputs.text({\n  label: \"Message:\",\n  placeholder: \"Type your message here and press Enter\",\n  width: 500\n})"
+  },
+  {
+    "objectID": "decryption-r.html#why-does-decryption-work",
+    "href": "decryption-r.html#why-does-decryption-work",
+    "title": "Decryption, with R",
+    "section": "Why does decryption work?",
+    "text": "Why does decryption work?\nThe decryption illustrated above works because \\[r\\] and \\[s\\] have a very special relationship. With \\[p = 29\\] and \\[q = 37\\], we compute:\n\\[m = (p-1)(q-1) = 28 \\times 36 = 1008\\]\nand then choose \\[r\\] and \\[s\\] such that:\n\\[r \\cdot s = 25 \\times 121 = 3025 \\equiv 1 \\pmod{m}\\]\nLet’s see how this explains why \\[y^s \\equiv x \\pmod{n}\\]. Since \\[r \\cdot s \\equiv 1 \\pmod{m}\\], we have \\[r \\cdot s = L(p-1)(q-1) + 1\\] for some integer \\[L\\]. Thus:\n\\[y^s = (x^r)^s = x^{rs} = x^{L(p-1)(q-1)+1} \\pmod{n}\\]\nBy Fermat’s Little Theorem,\n\\[x^p \\equiv x \\pmod{p},\\]\nwhich is equivalent to\n\\[x^{p-1} \\cdot x \\equiv x \\pmod{p}.\\]\nTherefore,\n\\[x^{L(p-1)(q-1)+1} = \\underbrace{(x^{p-1})^{L(q-1)}}_{\\equiv\\,1\\pmod{p}} \\cdot x \\equiv x \\pmod{p}.\\]\nSimilarly, since \\[q\\] is also prime, by the same argument:\n\\[x^{L(p-1)(q-1)+1} \\equiv x \\pmod{q}.\\]\nSo \\[x^{L(p-1)(q-1)+1} - x\\] is divisible by both \\[p\\] and \\[q\\]. Since \\[p\\] and \\[q\\] are distinct primes, it must be divisible by \\[n = p \\cdot q\\], i.e.:\n\\[x^{L(p-1)(q-1)+1} \\equiv x \\pmod{n}.\\]\nRemembering that \\[rs = L(p-1)(q-1)+1\\], we conclude:\n\\[y^s = x^{rs} = x^{L(p-1)(q-1)+1} \\equiv x \\pmod{n}.\\]\nThis is how the RSA algorithm works!"
+  },
+  {
+    "objectID": "fermat-py.html",
+    "href": "fermat-py.html",
+    "title": "Fermat, with Python",
+    "section": "",
+    "text": "You probably have heard of Fermat’s Last Theorem in public media. It is a profound theorem, the proof of which involves modular arithmetic (and much more!). Fermat also used modular arithmetic to discover many other interesting things about numbers.\nFor instance: Can you find two numbers \\[x\\] and \\[y\\] so that the sum of their squares, \\[x^2 + y^2\\], is exactly \\[3\\] plus a multiple of \\[4\\], i.e.,\n\\[x^2 + y^2 = 4n + 3, \\quad \\text{or equivalently} \\quad x^2 + y^2 \\equiv 3 \\pmod{4}?\\]\nTry it yourself!\n\nviewof x = Inputs.number({\n  label: \"x =\",\n  value: 3,\n  step: 1,\n  width: 120\n})\nviewof y = Inputs.number({\n  label: \"y =\",\n  value: 4,\n  step: 1,\n  width: 120\n})"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Cryptography Lab",
+    "section": "",
+    "text": "These labs explore the mathematics behind RSA cryptography — one of the most widely used public-key encryption systems in the world.\nThe key ideas come from modular arithmetic and a beautiful result known as Fermat’s Little Theorem. The two labs below build up to a working example of RSA encryption and decryption. Each lab is available with interactive cells in R (webR) or Python (Pyodide), both running entirely in the browser via WebAssembly.\n\n\n\nLab\nR\nPython\n\n\n\n\nFermat — a property of squares in modular arithmetic\nR version\nPython version\n\n\nDecryption — RSA encryption and decryption in action\nR version\nPython version\n\n\n\nThis material is based on the Math Everywhere course at Duke University."
+  },
+  {
+    "objectID": "fermat-r.html",
+    "href": "fermat-r.html",
+    "title": "Fermat, with R",
+    "section": "",
+    "text": "You probably have heard of Fermat’s Last Theorem in public media. It is a profound theorem, the proof of which involves modular arithmetic (and much more!). Fermat also used modular arithmetic to discover many other interesting things about numbers.\nFor instance: Can you find two numbers \\[x\\] and \\[y\\] so that the sum of their squares, \\[x^2 + y^2\\], is exactly \\[3\\] plus a multiple of \\[4\\], i.e.,\n\\[x^2 + y^2 = 4n + 3, \\quad \\text{or equivalently} \\quad x^2 + y^2 \\equiv 3 \\pmod{4}?\\]\nTry it yourself!\n\nviewof x = Inputs.number({\n  label: \"x =\",\n  value: 3,\n  step: 1,\n  width: 120\n})\nviewof y = Inputs.number({\n  label: \"y =\",\n  value: 4,\n  step: 1,\n  width: 120\n})"
+  },
+  {
+    "objectID": "decryption-py.html",
+    "href": "decryption-py.html",
+    "title": "Decryption, with Python",
+    "section": "",
+    "text": "Here we illustrate the encryption and decryption described on the previous page. Type a short message in the input field below. You will see the hash code — an integer representation of each character. We use a hash code with only the numbers \\[1\\] through \\[29\\]: letters (regardless of case) map to \\[1\\]–\\[26\\], a space maps to \\[27\\], a period to \\[28\\], and all other symbols to \\[29\\].\nClicking Encrypt computes \\[y = x^r \\pmod{n}\\] for each hash value, where \\[n = 1073\\] and \\[r = 25\\]. Clicking Decrypt then computes \\[y^s \\pmod{n} = y^{121} \\pmod{1073}\\] for each encrypted value — recovering the original hash codes.\nviewof message = Inputs.text({\n  label: \"Message:\",\n  placeholder: \"Type your message here and press Enter\",\n  width: 500\n})"
+  },
+  {
+    "objectID": "decryption-py.html#why-does-decryption-work",
+    "href": "decryption-py.html#why-does-decryption-work",
+    "title": "Decryption, with Python",
+    "section": "Why does decryption work?",
+    "text": "Why does decryption work?\nThe decryption illustrated above works because \\[r\\] and \\[s\\] have a very special relationship. With \\[p = 29\\] and \\[q = 37\\], we compute:\n\\[m = (p-1)(q-1) = 28 \\times 36 = 1008\\]\nand then choose \\[r\\] and \\[s\\] such that:\n\\[r \\cdot s = 25 \\times 121 = 3025 \\equiv 1 \\pmod{m}\\]\nLet’s see how this explains why \\[y^s \\equiv x \\pmod{n}\\]. Since \\[r \\cdot s \\equiv 1 \\pmod{m}\\], we have \\[r \\cdot s = L(p-1)(q-1) + 1\\] for some integer \\[L\\]. Thus:\n\\[y^s = (x^r)^s = x^{rs} = x^{L(p-1)(q-1)+1} \\pmod{n}\\]\nBy Fermat’s Little Theorem,\n\\[x^p \\equiv x \\pmod{p},\\]\nwhich is equivalent to\n\\[x^{p-1} \\cdot x \\equiv x \\pmod{p}.\\]\nTherefore,\n\\[x^{L(p-1)(q-1)+1} = \\underbrace{(x^{p-1})^{L(q-1)}}_{\\equiv\\,1\\pmod{p}} \\cdot x \\equiv x \\pmod{p}.\\]\nSimilarly, since \\[q\\] is also prime, by the same argument:\n\\[x^{L(p-1)(q-1)+1} \\equiv x \\pmod{q}.\\]\nSo \\[x^{L(p-1)(q-1)+1} - x\\] is divisible by both \\[p\\] and \\[q\\]. Since \\[p\\] and \\[q\\] are distinct primes, it must be divisible by \\[n = p \\cdot q\\], i.e.:\n\\[x^{L(p-1)(q-1)+1} \\equiv x \\pmod{n}.\\]\nRemembering that \\[rs = L(p-1)(q-1)+1\\], we conclude:\n\\[y^s = x^{rs} = x^{L(p-1)(q-1)+1} \\equiv x \\pmod{n}.\\]\nThis is how the RSA algorithm works!"
+  }
+]
