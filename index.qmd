@@ -1,0 +1,15 @@
+---
+title: "Cryptography Lab"
+engine: knitr
+---
+
+These labs explore the mathematics behind RSA cryptography — one of the most widely used public-key encryption systems in the world.
+
+The key ideas come from modular arithmetic and a beautiful result known as **Fermat's Little Theorem**. The two labs below build up to a working example of RSA encryption and decryption. Each lab is available with interactive cells in R (webR) or Python (Pyodide), both running entirely in the browser via WebAssembly.
+
+| Lab | R | Python |
+|-----|---|--------|
+| **Fermat** — a property of squares in modular arithmetic | [R version](fermat-r.qmd) | [Python version](fermat-py.qmd) |
+| **Decryption** — RSA encryption and decryption in action | [R version](decryption-r.qmd) | [Python version](decryption-py.qmd) |
+
+This material is based on the [Math Everywhere](https://sites.math.duke.edu/courses/math_everywhere/) course at Duke University.
