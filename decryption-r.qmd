@@ -1,0 +1,119 @@
+---
+title: Decryption, with R
+engine: knitr
+---
+
+{{< include ./_extensions/r-wasm/live/_knitr.qmd >}}
+
+Here we illustrate the encryption and decryption described on the previous page.
+Type a short message in the input field below. You will see the **hash code** — an integer representation of each character.
+We use a hash code with only the numbers $$1$$ through $$29$$: letters (regardless of case) map to $$1$$–$$26$$, a space maps to $$27$$, a period to $$28$$, and all other symbols to $$29$$.
+
+Clicking **Encrypt** computes $$y = x^r \pmod{n}$$ for each hash value, where $$n = 1073$$ and $$r = 25$$.
+Clicking **Decrypt** then computes $$y^s \pmod{n} = y^{121} \pmod{1073}$$ for each encrypted value — recovering the original hash codes.
+
+::: {.callout-note}
+You may notice that the letter A (hash code 1) always encrypts to 1. Real RSA systems encrypt large blocks of characters together rather than one at a time, which prevents this kind of pattern from leaking through.
+:::
+
+---
+
+```{ojs}
+//| echo: false
+viewof message = Inputs.text({
+  label: "Message:",
+  placeholder: "Type your message here and press Enter",
+  width: 500
+})
+```
+
+```{webr}
+#| echo: false
+#| input:
+#|   - message
+
+# --- helper functions ---
+
+char_to_code <- function(ch) {
+  code <- utf8ToInt(ch)
+  if (code >= 65L && code <= 90L)  return(code - 64L)  # A-Z
+  if (code >= 97L && code <= 122L) return(code - 96L)  # a-z
+  if (code == 32L) return(27L)   # space
+  if (code == 46L) return(28L)   # period
+  return(29L)
+}
+
+modpow <- function(base, exp, mod) {
+  # Fast binary (right-to-left) modular exponentiation
+  result <- 1L
+  base   <- as.integer(base %% mod)
+  exp    <- as.integer(exp)
+  mod    <- as.integer(mod)
+  while (exp > 0L) {
+    if (exp %% 2L == 1L)
+      result <- as.integer((as.numeric(result) * as.numeric(base)) %% mod)
+    exp  <- as.integer((exp - exp %% 2L) / 2L)
+    base <- as.integer((as.numeric(base) * as.numeric(base)) %% mod)
+  }
+  result
+}
+
+# --- process message ---
+
+msg <- as.character(message)
+
+if (!is.null(msg) && nchar(msg) > 0L) {
+  chars     <- strsplit(msg, "")[[1]]
+  hash      <- vapply(chars, char_to_code, integer(1L))
+  encrypted <- vapply(hash,      modpow, integer(1L), exp = 25L,  mod = 1073L)
+  decrypted <- vapply(encrypted, modpow, integer(1L), exp = 121L, mod = 1073L)
+
+  cat("Hash code:  ", paste(hash,      collapse = "  "), "\n")
+  cat("Encrypted:  ", paste(encrypted, collapse = "  "), "\n")
+  cat("Decrypted:  ", paste(decrypted, collapse = "  "), "\n")
+} else {
+  cat("(enter a message above to see results)\n")
+}
+```
+
+---
+
+## Why does decryption work?
+
+The decryption illustrated above works because $$r$$ and $$s$$ have a very special relationship. With $$p = 29$$ and $$q = 37$$, we compute:
+
+$$m = (p-1)(q-1) = 28 \times 36 = 1008$$
+
+and then choose $$r$$ and $$s$$ such that:
+
+$$r \cdot s = 25 \times 121 = 3025 \equiv 1 \pmod{m}$$
+
+Let's see how this explains why $$y^s \equiv x \pmod{n}$$. Since $$r \cdot s \equiv 1 \pmod{m}$$, we have $$r \cdot s = L(p-1)(q-1) + 1$$ for some integer $$L$$. Thus:
+
+$$y^s = (x^r)^s = x^{rs} = x^{L(p-1)(q-1)+1} \pmod{n}$$
+
+By [*Fermat's Little Theorem*](https://en.wikipedia.org/wiki/Fermat%27s_little_theorem),
+
+$$x^p \equiv x \pmod{p},$$
+
+which is equivalent to
+
+$$x^{p-1} \cdot x \equiv x \pmod{p}.$$
+
+Therefore,
+
+$$x^{L(p-1)(q-1)+1} = \underbrace{(x^{p-1})^{L(q-1)}}_{\equiv\,1\pmod{p}} \cdot x \equiv x \pmod{p}.$$
+
+Similarly, since $$q$$ is also prime, by the same argument:
+
+$$x^{L(p-1)(q-1)+1} \equiv x \pmod{q}.$$
+
+So $$x^{L(p-1)(q-1)+1} - x$$ is divisible by both $$p$$ and $$q$$. Since $$p$$ and $$q$$ are distinct primes, it must be divisible by $$n = p \cdot q$$, i.e.:
+
+$$x^{L(p-1)(q-1)+1} \equiv x \pmod{n}.$$
+
+Remembering that $$rs = L(p-1)(q-1)+1$$, we conclude:
+
+$$y^s = x^{rs} = x^{L(p-1)(q-1)+1} \equiv x \pmod{n}.$$
+
+This is how the RSA algorithm works!

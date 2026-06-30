@@ -1,0 +1,49 @@
+---
+title: Fermat, with R
+engine: knitr
+---
+
+{{< include ./_extensions/r-wasm/live/_knitr.qmd >}}
+
+You probably have heard of [*Fermat's Last Theorem*](https://en.wikipedia.org/wiki/Fermat%27s_Last_Theorem) in public media. It is a profound theorem, the proof of which involves modular arithmetic (and **much** more!). Fermat also used modular arithmetic to discover many other interesting things about numbers.
+
+For instance: Can you find two numbers $$x$$ and $$y$$ so that the sum of their squares, $$x^2 + y^2$$, is exactly $$3$$ plus a multiple of $$4$$, i.e.,
+
+$$x^2 + y^2 = 4n + 3, \quad \text{or equivalently} \quad x^2 + y^2 \equiv 3 \pmod{4}?$$
+
+Try it yourself!
+
+```{ojs}
+//| echo: false
+viewof x = Inputs.number({
+  label: "x =",
+  value: 3,
+  step: 1,
+  width: 120
+})
+viewof y = Inputs.number({
+  label: "y =",
+  value: 4,
+  step: 1,
+  width: 120
+})
+```
+
+```{webr}
+#| echo: false
+#| input:
+#|   - x
+#|   - y
+x_val <- as.numeric(x)
+y_val <- as.numeric(y)
+
+x_sq      <- x_val^2
+y_sq      <- y_val^2
+total     <- x_sq + y_sq
+total_mod <- total %% 4
+
+cat(sprintf("x\u00b2         = %g\n", x_sq))
+cat(sprintf("y\u00b2         = %g\n", y_sq))
+cat(sprintf("x\u00b2 + y\u00b2   = %g\n", total))
+cat(sprintf("x\u00b2 + y\u00b2 \u2261 %g  (mod 4)\n", total_mod))
+```

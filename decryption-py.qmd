@@ -1,0 +1,109 @@
+---
+title: Decryption, with Python
+---
+
+Here we illustrate the encryption and decryption described on the previous page.
+Type a short message in the input field below. You will see the **hash code** — an integer representation of each character.
+We use a hash code with only the numbers $$1$$ through $$29$$: letters (regardless of case) map to $$1$$–$$26$$, a space maps to $$27$$, a period to $$28$$, and all other symbols to $$29$$.
+
+Clicking **Encrypt** computes $$y = x^r \pmod{n}$$ for each hash value, where $$n = 1073$$ and $$r = 25$$.
+Clicking **Decrypt** then computes $$y^s \pmod{n} = y^{121} \pmod{1073}$$ for each encrypted value — recovering the original hash codes.
+
+::: {.callout-note}
+You may notice that the letter A (hash code 1) always encrypts to 1. Real RSA systems encrypt large blocks of characters together rather than one at a time, which prevents this kind of pattern from leaking through.
+:::
+
+---
+
+```{ojs}
+//| echo: false
+viewof message = Inputs.text({
+  label: "Message:",
+  placeholder: "Type your message here and press Enter",
+  width: 500
+})
+```
+
+```{pyodide}
+#| echo: false
+#| input:
+#|   - message
+
+# --- helper functions ---
+
+def char_to_code(ch):
+    code = ord(ch)
+    if 65 <= code <= 90:   return code - 64  # A-Z
+    if 97 <= code <= 122:  return code - 96  # a-z
+    if code == 32: return 27  # space
+    if code == 46: return 28  # period
+    return 29
+
+def modpow(base, exp, mod):
+    """Fast binary (right-to-left) modular exponentiation."""
+    result = 1
+    base = base % mod
+    while exp > 0:
+        if exp % 2 == 1:
+            result = (result * base) % mod
+        exp = exp // 2
+        base = (base * base) % mod
+    return result
+
+# --- process message ---
+
+msg = str(message) if message is not None else ""
+
+if msg:
+    hash_codes = [char_to_code(c) for c in msg]
+    encrypted  = [modpow(h, 25,  1073) for h in hash_codes]
+    decrypted  = [modpow(e, 121, 1073) for e in encrypted]
+
+    print("Hash code: ", "  ".join(str(h) for h in hash_codes))
+    print("Encrypted: ", "  ".join(str(e) for e in encrypted))
+    print("Decrypted: ", "  ".join(str(d) for d in decrypted))
+else:
+    print("(enter a message above to see results)")
+```
+
+---
+
+## Why does decryption work?
+
+The decryption illustrated above works because $$r$$ and $$s$$ have a very special relationship. With $$p = 29$$ and $$q = 37$$, we compute:
+
+$$m = (p-1)(q-1) = 28 \times 36 = 1008$$
+
+and then choose $$r$$ and $$s$$ such that:
+
+$$r \cdot s = 25 \times 121 = 3025 \equiv 1 \pmod{m}$$
+
+Let's see how this explains why $$y^s \equiv x \pmod{n}$$. Since $$r \cdot s \equiv 1 \pmod{m}$$, we have $$r \cdot s = L(p-1)(q-1) + 1$$ for some integer $$L$$. Thus:
+
+$$y^s = (x^r)^s = x^{rs} = x^{L(p-1)(q-1)+1} \pmod{n}$$
+
+By [*Fermat's Little Theorem*](https://en.wikipedia.org/wiki/Fermat%27s_little_theorem),
+
+$$x^p \equiv x \pmod{p},$$
+
+which is equivalent to
+
+$$x^{p-1} \cdot x \equiv x \pmod{p}.$$
+
+Therefore,
+
+$$x^{L(p-1)(q-1)+1} = \underbrace{(x^{p-1})^{L(q-1)}}_{\equiv\,1\pmod{p}} \cdot x \equiv x \pmod{p}.$$
+
+Similarly, since $$q$$ is also prime, by the same argument:
+
+$$x^{L(p-1)(q-1)+1} \equiv x \pmod{q}.$$
+
+So $$x^{L(p-1)(q-1)+1} - x$$ is divisible by both $$p$$ and $$q$$. Since $$p$$ and $$q$$ are distinct primes, it must be divisible by $$n = p \cdot q$$, i.e.:
+
+$$x^{L(p-1)(q-1)+1} \equiv x \pmod{n}.$$
+
+Remembering that $$rs = L(p-1)(q-1)+1$$, we conclude:
+
+$$y^s = x^{rs} = x^{L(p-1)(q-1)+1} \equiv x \pmod{n}.$$
+
+This is how the RSA algorithm works!
