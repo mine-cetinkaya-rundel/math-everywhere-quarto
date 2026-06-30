@@ -4,6 +4,10 @@ project:
 website:
   title: Math Everywhere Labs Prototype
   navbar:
+    right:
+      - icon: github
+        href: https://github.com/mine-cetinkaya-rundel/math-everywhere-quarto
+        aria-label: GitHub
     left:
       - href: index.qmd
         text: Home
